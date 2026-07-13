@@ -3,338 +3,282 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>3D Dress-Up Studio</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <title>Superstar Dress-Up Studio</title>
     <style>
         :root {
-            --bg-color: #f0f2f5;
-            --panel-color: #ffffff;
-            --accent-color: #6c5ce7;
-            --text-color: #2d3436;
+            --pink-theme: #ff477e;
+            --pink-light: #ff85a2;
+            --pink-bg: #fca3b7;
+            --dark-pink: #ff0a54;
+            --panel-bg: rgba(255, 255, 255, 0.9);
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-color);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ffe5ec, #ffb3c6);
             margin: 0;
-            padding: 20px;
+            padding: 10px;
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
+            user-select: none;
         }
 
-        .game-layout {
+        /* Main Game Layout Container */
+        .game-interface {
             display: flex;
             width: 100%;
-            max-width: 1100px;
-            background: var(--panel-color);
-            border-radius: 20px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.08);
-            overflow: hidden;
+            max-width: 900px;
             height: 650px;
-        }
-
-        /* 3D Canvas Viewport */
-        #canvas-container {
-            flex: 1.2;
-            background: linear-gradient(to bottom, #e0e6ed, #ffffff);
+            background: radial-gradient(circle, #fff0f5 0%, #ffcbd2 100%);
+            border: 6px solid white;
+            border-radius: 30px;
+            box-shadow: 0 15px 35px rgba(255, 71, 126, 0.3);
+            overflow: hidden;
             position: relative;
         }
 
-        /* Control Panel Sidebar */
-        .control-panel {
-            flex: 1;
-            padding: 25px;
+        /* LEFT SIDEBAR: Category Selector (Tiaras, Hair, Tops, etc.) */
+        .category-sidebar {
+            width: 85px;
+            background: linear-gradient(to bottom, var(--pink-theme), var(--dark-pink));
             display: flex;
             flex-direction: column;
-            gap: 20px;
-            overflow-y: auto;
-            border-left: 1px solid #eee;
+            align-items: center;
+            padding: 15px 0;
+            gap: 12px;
+            border-right: 3px solid white;
+            z-index: 10;
         }
 
-        h2 { margin: 0 0 10px 0; font-size: 22px; color: var(--accent-color); }
-        .section-title { font-weight: bold; font-size: 14px; text-transform: uppercase; color: #747d8c; margin-bottom: 10px; }
-
-        /* Color Pickers */
-        .color-pickers {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 15px;
-            background: #f8f9fa;
-            padding: 15px;
-            border-radius: 12px;
-        }
-        .picker-group { display: flex; flex-direction: column; gap: 5px; font-size: 13px; font-weight: 500; }
-        .picker-group input { width: 100%; height: 35px; border: none; border-radius: 6px; cursor: pointer; }
-
-        /* Wardrobe Item Grid (20 Options) */
-        .wardrobe-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 10px;
-            margin-bottom: 15px;
-        }
-
-        .item-btn {
-            background: #f1f2f6;
-            border: 2px solid transparent;
-            border-radius: 10px;
-            padding: 12px 5px;
+        .category-btn {
+            width: 60px;
+            height: 60px;
+            background: white;
+            border: 3px solid #ff85a2;
+            border-radius: 15px;
             font-size: 24px;
             cursor: pointer;
-            text-align: center;
-            transition: all 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: all 0.2s ease;
         }
-        .item-btn:hover { transform: scale(1.05); background: #ffeaa7; }
-        .item-btn.active { border-color: var(--accent-color); background: #e8e7fa; }
 
-        .hint {
+        .category-btn:hover, .category-btn.active {
+            transform: scale(1.1);
+            background: #ffe5ec;
+            border-color: white;
+        }
+
+        /* CENTER: Layered Character Preview Stage */
+        .character-stage {
+            flex: 1;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: url('https://www.transparenttextures.com/patterns/soft-wallpaper.png');
+        }
+
+        /* The magic overlapping layer stack */
+        .avatar-container {
+            width: 250px;
+            height: 500px;
+            position: relative;
+        }
+
+        .layer {
             position: absolute;
-            bottom: 15px;
-            left: 15px;
-            background: rgba(0,0,0,0.6);
-            color: white;
-            padding: 5px 12px;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            pointer-events: none; /* Let clicks pass through if necessary */
+        }
+
+        /* Layer order arrangement (Z-index stacking) */
+        #layer-bg       { z-index: 1; }
+        #layer-body     { z-index: 2; font-size: 220px; } /* Base Character Model */
+        #layer-bottoms  { z-index: 3; font-size: 160px; margin-top: 130px; }
+        #layer-tops     { z-index: 4; font-size: 150px; margin-top: 20px; }
+        #layer-hair     { z-index: 5; font-size: 180px; margin-bottom: 160px; }
+        #layer-tiara    { z-index: 6; font-size: 80px; margin-bottom: 290px; }
+        #layer-pet      { z-index: 7; font-size: 60px; margin-top: 360px; margin-left: 160px; }
+
+        /* RIGHT SIDEBAR: Items Selection Grid */
+        .items-panel {
+            width: 140px;
+            background: rgba(255, 255, 255, 0.7);
+            border-left: 3px solid white;
+            display: flex;
+            flex-direction: column;
+            padding: 15px 10px;
+            overflow-y: auto;
+            z-index: 10;
+        }
+
+        .items-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .item-card {
+            width: 90px;
+            height: 90px;
+            background: linear-gradient(135deg, #fff, #ffe5ec);
+            border: 3px solid var(--pink-light);
+            border-radius: 18px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 45px;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(255, 71, 126, 0.15);
+            transition: transform 0.2s;
+        }
+
+        .item-card:hover {
+            transform: scale(1.05);
+            border-color: var(--pink-theme);
+        }
+
+        /* Floating Controls for Colors */
+        .color-dock {
+            position: absolute;
+            bottom: 20px;
+            left: 110px;
+            background: var(--panel-bg);
+            padding: 10px 15px;
             border-radius: 20px;
-            font-size: 12px;
-            pointer-events: none;
+            border: 2px solid white;
+            display: flex;
+            gap: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .color-control {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 11px;
+            font-weight: bold;
+            color: var(--dark-pink);
+        }
+
+        .color-control input {
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
         }
     </style>
 </head>
 <body>
 
-<div class="game-layout">
-    <div id="canvas-container">
-        <div class="hint">🖱️ Left Click + Drag to rotate character</div>
+<div class="game-interface">
+    
+    <div class="category-sidebar">
+        <button class="category-btn active" onclick="switchCategory('hair', this)">💇‍♀️</button>
+        <button class="category-btn" onclick="switchCategory('tops', this)">👗</button>
+        <button class="category-btn" onclick="switchCategory('bottoms', this)">👖</button>
+        <button class="category-btn" onclick="switchCategory('tiara', this)">👑</button>
+        <button class="category-btn" onclick="switchCategory('pet', this)">🐶</button>
     </div>
 
-    <div class="control-panel">
-        <h2>3D Studio</h2>
-        
-        <div class="section-title">Body Colors</div>
-        <div class="color-pickers">
-            <div class="picker-group">
-                <label>Skin Tone</label>
-                <input type="color" id="skinPicker" value="#ffdbac">
+    <div class="character-stage">
+        <div class="avatar-container">
+            <div id="layer-bg" class="layer"></div>
+            <div id="layer-body" class="layer" style="color: #ffdbac;">👩</div>
+            <div id="layer-hair" class="layer"></div>
+            <div id="layer-tops" class="layer"></div>
+            <div id="layer-bottoms" class="layer"></div>
+            <div id="layer-tiara" class="layer"></div>
+            <div id="layer-pet" class="layer"></div>
+        </div>
+
+        <div class="color-dock">
+            <div class="color-control">
+                <label>Skin</label>
+                <input type="color" id="skinColor" value="#ffdbac" oninput="changeSkin(this.value)">
             </div>
-            <div class="picker-group">
-                <label>Outfit Tint</label>
-                <input type="color" id="clothesPicker" value="#6c5ce7">
+            <div class="color-control">
+                <label>Outfit</label>
+                <input type="color" id="outfitColor" value="#ffffff" oninput="changeOutfitTint(this.value)">
             </div>
-        </div>
-
-        <div class="section-title">Tops & Outfits</div>
-        <div class="wardrobe-grid">
-            <button class="item-btn" onclick="setTop('t-shirt')">👕</button>
-            <button class="item-btn" onclick="setTop('hoodie')">🧥</button>
-            <button class="item-btn" onclick="setTop('blouse')">👚</button>
-            <button class="item-btn" onclick="setTop('suit')">👔</button>
-            <button class="item-btn" onclick="setTop('tank')">🎽</button>
-            <button class="item-btn" onclick="setTop('dress')">👗</button>
-            <button class="item-btn" onclick="setTop('kimono')">👘</button>
-            <button class="item-btn" onclick="setTop('uniform')">🧑‍✈️</button>
-        </div>
-
-        <div class="section-title">Bottoms</div>
-        <div class="wardrobe-grid">
-            <button class="item-btn" onclick="setBottom('jeans')"> jeans </button>
-            <button class="item-btn" onclick="setBottom('shorts')">🩳</button>
-            <button class="item-btn" onclick="setBottom('skirt')"> skirt </button>
-            <button class="item-btn" onclick="setBottom('sweats')"> joggers </button>
-            <button class="item-btn" onclick="setBottom('cargo')"> cargo </button>
-            <button class="item-btn" onclick="setBottom('tights')"> tights </button>
-        </div>
-
-        <div class="section-title">Hats & Accessories</div>
-        <div class="wardrobe-grid">
-            <button class="item-btn" onclick="setAccessory('cap')">🧢</button>
-            <button class="item-btn" onclick="setAccessory('crown')">👑</button>
-            <button class="item-btn" onclick="setAccessory('wizard')">🎩</button>
-            <button class="item-btn" onclick="setAccessory('glasses')">👓</button>
-            <button class="item-btn" onclick="setAccessory('headphones')">🎧</button>
-            <button class="item-btn" onclick="setAccessory('none')">❌</button>
         </div>
     </div>
+
+    <div class="items-panel">
+        <div class="items-grid" id="items-display">
+            </div>
+    </div>
+
 </div>
 
 <script>
-    // --- 3D ENGINE SETUP ---
-    const container = document.getElementById('canvas-container');
-    const scene = new THREE.Scene();
-    
-    // Camera Setup
-    const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 100);
-    camera.position.set(0, 1.5, 4.5);
+    // Asset data database mimicking item arrays
+    const assets = {
+        hair: ['🏼‍♀️', '👩‍🦰', '👱‍♀️', '👩‍🦱', '👩‍🦳', '👩‍🎤'],
+        tops: ['👚', '👕', '👔', '🎽', '🧥'],
+        bottoms: ['👖', '🩳', '👗', '🥻'],
+        tiara: ['👑', '🎀', '🎓', '👒', '🎩'],
+        pet: ['🐶', '🐱', '🐰', '🦊', '🦁']
+    };
 
-    // Renderer Setup
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setSize(container.clientWidth, container.clientHeight);
-    renderer.setPixelRatio(window.devicePixelRatio);
-    container.appendChild(renderer.domElement);
+    let activeCategory = 'hair';
 
-    // Dynamic Lighting
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
-    scene.add(ambientLight);
-    const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
-    directionalLight.position.set(5, 10, 7);
-    scene.add(directionalLight);
-
-    // Character Group Wrapper
-    const characterGroup = new THREE.Group();
-    scene.add(characterGroup);
-
-    // --- MATERIALS DEFINITION ---
-    const skinMaterial = new THREE.MeshLambertMaterial({ color: 0xffdbac });
-    const clothesMaterial = new THREE.MeshLambertMaterial({ color: 0x6c5ce7 });
-    const blackMat = new THREE.MeshLambertMaterial({ color: 0x222222 });
-    const whiteMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
-
-    // --- CHARACTER PARTS GENERATION ---
-    // Head & Face
-    const headGeo = new THREE.BoxGeometry(0.6, 0.6, 0.6);
-    const head = new THREE.Mesh(headGeo, skinMaterial);
-    head.position.y = 1.3;
-    characterGroup.add(head);
-
-    const eyeGeo = new THREE.BoxGeometry(0.08, 0.08, 0.05);
-    const leftEye = new THREE.Mesh(eyeGeo, blackMat);
-    leftEye.position.set(-0.15, 1.35, 0.29);
-    const rightEye = leftEye.clone();
-    rightEye.position.x = 0.15;
-    characterGroup.add(leftEye, rightEye);
-
-    // Body/Torso
-    const torsoGeo = new THREE.BoxGeometry(0.8, 1.0, 0.4);
-    const torso = new THREE.Mesh(torsoGeo, clothesMaterial);
-    torso.position.y = 0.5;
-    characterGroup.add(torso);
-
-    // Limbs (Arms & Legs)
-    const armGeo = new THREE.BoxGeometry(0.22, 0.8, 0.22);
-    const leftArm = new THREE.Mesh(armGeo, clothesMaterial);
-    leftArm.position.set(-0.55, 0.5, 0);
-    const rightArm = leftArm.clone();
-    rightArm.position.x = 0.55;
-    characterGroup.add(leftArm, rightArm);
-
-    const legGeo = new THREE.BoxGeometry(0.25, 0.9, 0.25);
-    const leftLeg = new THREE.Mesh(legGeo, clothesMaterial);
-    leftLeg.position.set(-0.22, -0.45, 0);
-    const rightLeg = leftLeg.clone();
-    rightLeg.position.x = 0.22;
-    characterGroup.add(leftLeg, rightLeg);
-
-    // --- ACCESSORY SLOTS ---
-    let currentAccessoryMesh = null;
-
-    function clearAccessory() {
-        if(currentAccessoryMesh) {
-            characterGroup.remove(currentAccessoryMesh);
-            currentAccessoryMesh = null;
-        }
-    }
-
-    // --- CUSTOMIZATION LOGIC ---
-    
-    // Live Color Pickers listeners
-    document.getElementById('skinPicker').addEventListener('input', (e) => {
-        skinMaterial.color.set(e.target.value);
-    });
-
-    document.getElementById('clothesPicker').addEventListener('input', (e) => {
-        clothesMaterial.color.set(e.target.value);
-    });
-
-    // Wardrobe Modification Engine
-    function setTop(style) {
-        // Morph the box size/dimensions slightly to represent clothing shapes
-        if (style === 'tank') {
-            torso.scale.set(0.95, 1, 0.95);
-            leftArm.material = skinMaterial;
-            rightArm.material = skinMaterial;
-        } else if (style === 'dress' || style === 'kimono') {
-            torso.scale.set(1.05, 1.2, 1.1);
-            leftArm.material = clothesMaterial;
-            rightArm.material = clothesMaterial;
-        } else {
-            torso.scale.set(1, 1, 1);
-            leftArm.material = clothesMaterial;
-            rightArm.material = clothesMaterial;
-        }
-    }
-
-    function setBottom(style) {
-        if (style === 'shorts') {
-            leftLeg.scale.set(1, 0.5, 1);
-            rightLeg.scale.set(1, 0.5, 1);
-        } else if (style === 'skirt') {
-            leftLeg.scale.set(1.3, 0.8, 1.3);
-            rightLeg.scale.set(1.3, 0.8, 1.3);
-        } else {
-            leftLeg.scale.set(1, 1, 1);
-            rightLeg.scale.set(1, 1, 1);
-        }
-    }
-
-    function setAccessory(item) {
-        clearAccessory();
+    // Renders clothing cards on the right dynamically
+    function renderItems() {
+        const grid = document.getElementById('items-display');
+        grid.innerHTML = ''; // Clear older options
         
-        if (item === 'cap') {
-            const capGeo = new THREE.BoxGeometry(0.65, 0.15, 0.85);
-            currentAccessoryMesh = new THREE.Mesh(capGeo, blackMat);
-            currentAccessoryMesh.position.set(0, 1.62, 0.1);
-        } else if (item === 'crown') {
-            const crownGeo = new THREE.CylinderGeometry(0.35, 0.25, 0.2, 8);
-            currentAccessoryMesh = new THREE.Mesh(crownGeo, new THREE.MeshLambertMaterial({color: 0xffd700}));
-            currentAccessoryMesh.position.set(0, 1.65, 0);
-        } else if (item === 'wizard') {
-            const coneGeo = new THREE.ConeGeometry(0.4, 0.7, 16);
-            currentAccessoryMesh = new THREE.Mesh(coneGeo, blackMat);
-            currentAccessoryMesh.position.set(0, 1.9, 0);
-        } else if (item === 'glasses') {
-            const frameGeo = new THREE.BoxGeometry(0.7, 0.12, 0.05);
-            currentAccessoryMesh = new THREE.Mesh(frameGeo, blackMat);
-            currentAccessoryMesh.position.set(0, 1.35, 0.31);
-        } else if (item === 'headphones') {
-            const bandGeo = new THREE.BoxGeometry(0.65, 0.08, 0.2);
-            currentAccessoryMesh = new THREE.Mesh(bandGeo, whiteMat);
-            currentAccessoryMesh.position.set(0, 1.62, 0);
-        }
-
-        if(currentAccessoryMesh) {
-            characterGroup.add(currentAccessoryMesh);
-        }
+        assets[activeCategory].forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'item-card';
+            card.textContent = item;
+            card.onclick = () => equipItem(item);
+            grid.appendChild(card);
+        });
     }
 
-    // --- INTERACTIONS (MOUSE DRAG ROTATION) ---
-    let isDragging = false;
-    let previousMousePosition = { x: 0 };
-
-    container.addEventListener('mousedown', (e) => { isDragging = true; });
-    container.addEventListener('mousemove', (e) => {
-        const deltaMove = e.offsetX - previousMousePosition.x;
-        if (isDragging) {
-            characterGroup.rotation.y += deltaMove * 0.01;
-        }
-        previousMousePosition = { x: e.offsetX };
-    });
-    window.addEventListener('mouseup', () => { isDragging = false; });
-
-    // --- GAME RENDERING LOOP ---
-    function animate() {
-        requestAnimationFrame(animate);
-        renderer.render(scene, camera);
+    function switchCategory(category, buttonElement) {
+        activeCategory = category;
+        
+        // Handle visual states of left menu buttons
+        document.querySelectorAll('.category-sidebar .category-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        buttonElement.classList.add('active');
+        
+        renderItems();
     }
-    animate();
 
-    // Responsive Scaling adjustments
-    window.addEventListener('resize', () => {
-        camera.aspect = container.clientWidth / container.clientHeight;
-        camera.updateProjectionMatrix();
-        renderer.setSize(container.clientWidth, container.clientHeight);
-    });
+    function equipItem(item) {
+        const layer = document.getElementById(`layer-${activeCategory}`);
+        layer.textContent = item;
+    }
+
+    function changeSkin(color) {
+        // Modulates base mannequin element tone filter 
+        document.getElementById('layer-body').style.color = color;
+    }
+
+    function changeOutfitTint(color) {
+        document.getElementById('layer-tops').style.backgroundColor = color + "44"; 
+        document.getElementById('layer-bottoms').style.backgroundColor = color + "44"; 
+    }
+
+    // Initialize default window configuration view
+    renderItems();
 </script>
 
 </body>
