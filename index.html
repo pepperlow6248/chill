@@ -3,242 +3,146 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Chic Dress-Up Studio</title>
+    <title>3D Dress-Up Studio</title>
     <style>
-        :root {
-            --bg-color: #f7f9fc;
-            --panel-color: #ffffff;
-            --accent-color: #ff6b81;
-            --text-color: #2f3542;
-            --muted-color: #747d8c;
-        }
-
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-color);
             margin: 0;
-            padding: 20px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-        }
-
-        .dashboard {
-            width: 100%;
-            max-width: 800px;
-            background: var(--panel-color);
-            border-radius: 16px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
-            padding: 24px;
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
-
-        header {
-            text-align: center;
-            border-bottom: 2px solid var(--bg-color);
-            padding-bottom: 15px;
-        }
-
-        h1 {
-            margin: 0;
-            color: var(--accent-color);
-            font-size: 24px;
-        }
-
-        .game-container {
-            display: flex;
-            gap: 30px;
-            flex-wrap: wrap;
-        }
-
-        /* Character Preview Window */
-        .preview-window {
-            flex: 1;
-            min-width: 280px;
-            height: 400px;
-            background: linear-gradient(to bottom, #ffeef0, #ffffff);
-            border-radius: 12px;
-            border: 2px dashed #ffcbd2;
-            position: relative;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+            padding: 0;
             overflow: hidden;
+            font-family: sans-serif;
+            background-color: #f0f2f5;
         }
-
-        .character-layer {
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
             position: absolute;
-            width: 150px;
-            height: 300px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-size: 80px;
-            transition: all 0.3s ease;
-        }
-
-        /* SVG / CSS Character Layers */
-        #base-model {
+            top: 0;
+            left: 0;
             z-index: 1;
-            background-color: #ffe0bd;
-            border-radius: 30px;
-            width: 80px;
-            height: 260px;
         }
-        
-        #base-model::before {
-            content: "👤";
-            font-size: 90px;
+        .ui-panel {
             position: absolute;
             top: 20px;
+            right: 20px;
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            width: 250px;
         }
-
-        #top-layer {
-            z-index: 3;
-            top: 85px;
-            font-size: 70px;
-        }
-
-        #bottom-layer {
-            z-index: 2;
-            top: 150px;
-            font-size: 70px;
-        }
-
-        /* Wardrobe Selection Panel */
-        .wardrobe-panel {
-            flex: 1;
-            min-width: 280px;
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
-
-        .category-title {
-            font-weight: bold;
-            font-size: 14px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: var(--muted-color);
-            margin-bottom: 8px;
-        }
-
-        .options-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 10px;
-        }
-
-        .item-card {
-            background: var(--bg-color);
-            border: 2px solid transparent;
-            border-radius: 8px;
-            padding: 10px;
-            text-align: center;
-            font-size: 28px;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .item-card:hover {
-            transform: scale(1.05);
-            background: #fff0f2;
-        }
-
-        .item-card.active {
-            border-color: var(--accent-color);
-            background: #fff0f2;
-        }
-
-        .reset-btn {
-            background: var(--accent-color);
-            color: white;
-            border: none;
-            padding: 12px;
-            border-radius: 8px;
-            font-weight: bold;
-            cursor: pointer;
-            width: 100%;
-            margin-top: 10px;
-            transition: opacity 0.2s;
-        }
-
-        .reset-btn:hover {
-            opacity: 0.9;
-        }
+        h2 { margin-top: 0; color: #ff6b81; font-size: 18px; }
+        .control-group { margin-bottom: 15px; }
+        label { display: block; font-size: 12px; font-weight: bold; margin-bottom: 5px; color: #555; }
+        select { width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #ccc; }
     </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body>
 
-<div class="dashboard">
-    <header>
-        <h1>✨ Chic Dress-Up Studio ✨</h1>
-    </header>
+    <div id="canvas-container"></div>
 
-    <div class="game-container">
-        <div class="preview-window">
-            <div id="base-model" class="character-layer"></div>
-            <div id="top-layer" class="character-layer"></div>
-            <div id="bottom-layer" class="character-layer"></div>
-        </div>
-
-        <div class="wardrobe-panel">
-            <div>
-                <div class="category-title">Choose a Top</div>
-                <div class="options-grid" id="tops-container">
-                    <div class="item-card" onclick="changeOutfit('top', '👕', this)">👕</div>
-                    <div class="item-card" onclick="changeOutfit('top', '👚', this)">👚</div>
-                    <div class="item-card" onclick="changeOutfit('top', '👔', this)">👔</div>
-                    <div class="item-card" onclick="changeOutfit('top', '🎽', this)">🎽</div>
-                </div>
-            </div>
-
-            <div>
-                <div class="category-title">Choose a Bottom</div>
-                <div class="options-grid" id="bottoms-container">
-                    <div class="item-card" onclick="changeOutfit('bottom', '👖', this)">👖</div>
-                    <div class="item-card" onclick="changeOutfit('bottom', '🩳', this)">🩳</div>
-                    <div class="item-card" onclick="changeOutfit('bottom', '👗', this)">👗</div>
-                    <div class="item-card" onclick="changeOutfit('bottom', '📜', this)">📜</div>
-                </div>
-            </div>
-
-            <button class="reset-btn" onclick="resetOutfit()">Reset Style</button>
-        </div>
-    </div>
-</div>
-
-<script>
-    // Logic to update the outfits dynamically
-    function changeOutfit(layer, item, element) {
-        // Find the target layer element
-        const targetLayer = document.getElementById(`${layer}-layer`);
-        targetLayer.textContent = item;
-
-        // Manage active border state for buttons in the same row
-        const parent = element.parentElement;
-        const siblings = parent.getElementsByClassName('item-card');
-        for (let sibling of siblings) {
-            sibling.classList.remove('active');
-        }
-        element.classList.add('active');
-    }
-
-    // Reset everything back to blank
-    function resetOutfit() {
-        document.getElementById('top-layer').textContent = '';
-        document.getElementById('bottom-layer').textContent = '';
+    <div class="ui-panel">
+        <h2>3D Wardrobe</h2>
         
-        const activeButtons = document.getElementsByClassName('item-card');
-        for (let btn of activeButtons) {
-            btn.classList.remove('active');
-        }
-    }
-</script>
+        <div class="control-group">
+            <label>Shirt Color</label>
+            <select id="shirt-color" onchange="changeColor('shirt', this.value)">
+                <option value="#ff4757">Crimson Red</option>
+                <option value="#1e90ff">Dodger Blue</option>
+                <option value="#2ed573">Lime Green</option>
+                <option value="#ffa500">Orange</option>
+            </select>
+        </div>
 
-</body>
-</html>
+        <div class="control-group">
+            <label>Pants Color</label>
+            <select id="pants-color" onchange="changeColor('pants', this.value)">
+                <option value="#2f3542">Dark Charcoal</option>
+                <option value="#eccc68">Khaki Gold</option>
+                <option value="#ffffff">Pure White</option>
+            </select>
+        </div>
+        <p style="font-size: 11px; color: #888; margin-0;">Left-click and drag on the screen to rotate your 3D character!</p>
+    </div>
+
+    <script>
+        // --- 1. SETUP THE 3D SCENE ---
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color('#ffeef0');
+
+        // Camera setup
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.set(0, 1.5, 5);
+
+        // Renderer setup
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        container.appendChild(renderer.domElement);
+
+        // Lighting
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+        scene.add(ambientLight);
+        const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+        directionalLight.position.set(5, 10, 7);
+        scene.add(directionalLight);
+
+        // --- 2. BUILD THE 3D CHARACTER ---
+        const characterGroup = new THREE.Group();
+
+        // Materials definitions
+        const skinMat = new THREE.MeshLambertMaterial({ color: #ffe0bd });
+        const shirtMat = new THREE.MeshLambertMaterial({ color: #ff4757 });
+        const pantsMat = new THREE.MeshLambertMaterial({ color: #2f3542 });
+
+        // Head (Sphere)
+        const headGeo = new THREE.SphereGeometry(0.25, 32, 32);
+        const head = new THREE.Mesh(headGeo, skinMat);
+        head.position.y = 2.1;
+        characterGroup.add(head);
+
+        // Torso / Shirt (Box)
+        const torsoGeo = new THREE.BoxGeometry(0.6, 0.7, 0.3);
+        const torso = new THREE.Mesh(torsoGeo, shirtMat);
+        torso.position.y = 1.4;
+        characterGroup.add(torso);
+
+        // Left Leg (Box)
+        const legGeo = new THREE.BoxGeometry(0.25, 0.8, 0.25);
+        const leftLeg = new THREE.Mesh(legGeo, pantsMat);
+        leftLeg.position.set(-0.16, 0.6, 0);
+        characterGroup.add(leftLeg);
+
+        // Right Leg (Box)
+        const rightLeg = new THREE.Mesh(legGeo, pantsMat);
+        rightLeg.position.set(0.16, 0.6, 0);
+        characterGroup.add(rightLeg);
+
+        scene.add(characterGroup);
+
+        // --- 3. ANIMATION & INTERACTION LOOP ---
+        let isDragging = false;
+        let previousMousePosition = { x: 0 };
+
+        window.addEventListener('mousedown', () => isDragging = true);
+        window.addEventListener('mouseup', () => isDragging = false);
+        window.addEventListener('mousemove', (e) => {
+            if (isDragging) {
+                const deltaX = e.clientX - previousMousePosition.x;
+                characterGroup.rotation.y += deltaX * 0.01;
+            }
+            previousMousePosition = { x: e.clientX };
+        });
+
+        function animate() {
+            requestAnimationFrame(animate);
+            // Slowly rotate slightly on its own if not dragged
+            if (!isDragging) {
+                characterGroup.rotation.y += 0.003;
+            }
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        //
