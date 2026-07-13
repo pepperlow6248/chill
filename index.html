@@ -47,16 +47,30 @@
         button {
             padding: 10px 20px;
             font-size: 1rem;
-            background-color: #3498db;
             color: white;
             border: none;
             border-radius: 6px;
             cursor: pointer;
             font-weight: bold;
+            margin: 5px;
         }
 
-        button:hover {
+        #guessBtn {
+            background-color: #3498db;
+        }
+
+        #guessBtn:hover {
             background-color: #2980b9;
+        }
+
+        /* Styling for the new restart button */
+        #restartBtn {
+            background-color: #e74c3c;
+            display: none; /* Hidden by default until the player wins */
+        }
+
+        #restartBtn:hover {
+            background-color: #c0392b;
         }
 
         .message {
@@ -75,19 +89,23 @@
     <input type="number" id="guessInput" min="1" max="100">
     <br>
     <button id="guessBtn">Submit Guess</button>
+    <button id="restartBtn">Play Again</button>
     
     <div class="message" id="message"></div>
 </div>
 
 <script>
-    // Generate a random number between 1 and 100
-    const randomNumber = Math.floor(Math.random() * 100) + 1;
+    // Game variables
+    let randomNumber = Math.floor(Math.random() * 100) + 1;
     let attempts = 0;
 
+    // DOM Elements
     const guessInput = document.getElementById('guessInput');
     const guessBtn = document.getElementById('guessBtn');
+    const restartBtn = document.getElementById('restartBtn');
     const message = document.getElementById('message');
 
+    // Submit Guess logic
     guessBtn.addEventListener('click', () => {
         const userGuess = parseInt(guessInput.value);
         attempts++;
@@ -101,7 +119,11 @@
         if (userGuess === randomNumber) {
             message.style.color = 'green';
             message.textContent = `🎉 Correct! You guessed it in ${attempts} tries!`;
-            guessBtn.disabled = true; // Stop the game
+            
+            // Disable game controls and reveal the restart button
+            guessBtn.disabled = true;
+            guessInput.disabled = true;
+            restartBtn.style.display = 'inline-block'; 
         } else if (userGuess < randomNumber) {
             message.style.color = '#e67e22';
             message.textContent = 'Too low! Try a higher number.';
@@ -110,8 +132,24 @@
             message.textContent = 'Too high! Try a lower number.';
         }
 
-        // Clear input box for next guess
         guessInput.value = '';
+        guessInput.focus();
+    });
+
+    // New Restart Button logic
+    restartBtn.addEventListener('click', () => {
+        // Generate a fresh number and reset stats
+        randomNumber = Math.floor(Math.random() * 100) + 1;
+        attempts = 0;
+
+        // Reset the UI
+        message.textContent = '';
+        guessInput.value = '';
+        guessInput.disabled = false;
+        guessBtn.disabled = false;
+        
+        // Hide the restart button again
+        restartBtn.style.display = 'none';
         guessInput.focus();
     });
 </script>
