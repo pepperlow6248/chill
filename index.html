@@ -4,145 +4,338 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>3D Dress-Up Studio</title>
-    <style>
-        body {
-            margin: 0;
-            padding: 0;
-            overflow: hidden;
-            font-family: sans-serif;
-            background-color: #f0f2f5;
-        }
-        #canvas-container {
-            width: 100vw;
-            height: 100vh;
-            position: absolute;
-            top: 0;
-            left: 0;
-            z-index: 1;
-        }
-        .ui-panel {
-            position: absolute;
-            top: 20px;
-            right: 20px;
-            z-index: 10;
-            background: rgba(255, 255, 255, 0.95);
-            padding: 20px;
-            border-radius: 12px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
-            width: 250px;
-        }
-        h2 { margin-top: 0; color: #ff6b81; font-size: 18px; }
-        .control-group { margin-bottom: 15px; }
-        label { display: block; font-size: 12px; font-weight: bold; margin-bottom: 5px; color: #555; }
-        select { width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #ccc; }
-    </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        :root {
+            --bg-color: #f0f2f5;
+            --panel-color: #ffffff;
+            --accent-color: #6c5ce7;
+            --text-color: #2d3436;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .game-layout {
+            display: flex;
+            width: 100%;
+            max-width: 1100px;
+            background: var(--panel-color);
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+            overflow: hidden;
+            height: 650px;
+        }
+
+        /* 3D Canvas Viewport */
+        #canvas-container {
+            flex: 1.2;
+            background: linear-gradient(to bottom, #e0e6ed, #ffffff);
+            position: relative;
+        }
+
+        /* Control Panel Sidebar */
+        .control-panel {
+            flex: 1;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            overflow-y: auto;
+            border-left: 1px solid #eee;
+        }
+
+        h2 { margin: 0 0 10px 0; font-size: 22px; color: var(--accent-color); }
+        .section-title { font-weight: bold; font-size: 14px; text-transform: uppercase; color: #747d8c; margin-bottom: 10px; }
+
+        /* Color Pickers */
+        .color-pickers {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 12px;
+        }
+        .picker-group { display: flex; flex-direction: column; gap: 5px; font-size: 13px; font-weight: 500; }
+        .picker-group input { width: 100%; height: 35px; border: none; border-radius: 6px; cursor: pointer; }
+
+        /* Wardrobe Item Grid (20 Options) */
+        .wardrobe-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .item-btn {
+            background: #f1f2f6;
+            border: 2px solid transparent;
+            border-radius: 10px;
+            padding: 12px 5px;
+            font-size: 24px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+        }
+        .item-btn:hover { transform: scale(1.05); background: #ffeaa7; }
+        .item-btn.active { border-color: var(--accent-color); background: #e8e7fa; }
+
+        .hint {
+            position: absolute;
+            bottom: 15px;
+            left: 15px;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            pointer-events: none;
+        }
+    </style>
 </head>
 <body>
 
-    <div id="canvas-container"></div>
-
-    <div class="ui-panel">
-        <h2>3D Wardrobe</h2>
-        
-        <div class="control-group">
-            <label>Shirt Color</label>
-            <select id="shirt-color" onchange="changeColor('shirt', this.value)">
-                <option value="#ff4757">Crimson Red</option>
-                <option value="#1e90ff">Dodger Blue</option>
-                <option value="#2ed573">Lime Green</option>
-                <option value="#ffa500">Orange</option>
-            </select>
-        </div>
-
-        <div class="control-group">
-            <label>Pants Color</label>
-            <select id="pants-color" onchange="changeColor('pants', this.value)">
-                <option value="#2f3542">Dark Charcoal</option>
-                <option value="#eccc68">Khaki Gold</option>
-                <option value="#ffffff">Pure White</option>
-            </select>
-        </div>
-        <p style="font-size: 11px; color: #888; margin-0;">Left-click and drag on the screen to rotate your 3D character!</p>
+<div class="game-layout">
+    <div id="canvas-container">
+        <div class="hint">🖱️ Left Click + Drag to rotate character</div>
     </div>
 
-    <script>
-        // --- 1. SETUP THE 3D SCENE ---
-        const container = document.getElementById('canvas-container');
-        const scene = new THREE.Scene();
-        scene.background = new THREE.Color('#ffeef0');
+    <div class="control-panel">
+        <h2>3D Studio</h2>
+        
+        <div class="section-title">Body Colors</div>
+        <div class="color-pickers">
+            <div class="picker-group">
+                <label>Skin Tone</label>
+                <input type="color" id="skinPicker" value="#ffdbac">
+            </div>
+            <div class="picker-group">
+                <label>Outfit Tint</label>
+                <input type="color" id="clothesPicker" value="#6c5ce7">
+            </div>
+        </div>
 
-        // Camera setup
-        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
-        camera.position.set(0, 1.5, 5);
+        <div class="section-title">Tops & Outfits</div>
+        <div class="wardrobe-grid">
+            <button class="item-btn" onclick="setTop('t-shirt')">👕</button>
+            <button class="item-btn" onclick="setTop('hoodie')">🧥</button>
+            <button class="item-btn" onclick="setTop('blouse')">👚</button>
+            <button class="item-btn" onclick="setTop('suit')">👔</button>
+            <button class="item-btn" onclick="setTop('tank')">🎽</button>
+            <button class="item-btn" onclick="setTop('dress')">👗</button>
+            <button class="item-btn" onclick="setTop('kimono')">👘</button>
+            <button class="item-btn" onclick="setTop('uniform')">🧑‍✈️</button>
+        </div>
 
-        // Renderer setup
-        const renderer = new THREE.WebGLRenderer({ antialias: true });
-        renderer.setSize(window.innerWidth, window.innerHeight);
-        container.appendChild(renderer.domElement);
+        <div class="section-title">Bottoms</div>
+        <div class="wardrobe-grid">
+            <button class="item-btn" onclick="setBottom('jeans')"> jeans </button>
+            <button class="item-btn" onclick="setBottom('shorts')">🩳</button>
+            <button class="item-btn" onclick="setBottom('skirt')"> skirt </button>
+            <button class="item-btn" onclick="setBottom('sweats')"> joggers </button>
+            <button class="item-btn" onclick="setBottom('cargo')"> cargo </button>
+            <button class="item-btn" onclick="setBottom('tights')"> tights </button>
+        </div>
 
-        // Lighting
-        const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
-        scene.add(ambientLight);
-        const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
-        directionalLight.position.set(5, 10, 7);
-        scene.add(directionalLight);
+        <div class="section-title">Hats & Accessories</div>
+        <div class="wardrobe-grid">
+            <button class="item-btn" onclick="setAccessory('cap')">🧢</button>
+            <button class="item-btn" onclick="setAccessory('crown')">👑</button>
+            <button class="item-btn" onclick="setAccessory('wizard')">🎩</button>
+            <button class="item-btn" onclick="setAccessory('glasses')">👓</button>
+            <button class="item-btn" onclick="setAccessory('headphones')">🎧</button>
+            <button class="item-btn" onclick="setAccessory('none')">❌</button>
+        </div>
+    </div>
+</div>
 
-        // --- 2. BUILD THE 3D CHARACTER ---
-        const characterGroup = new THREE.Group();
+<script>
+    // --- 3D ENGINE SETUP ---
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    
+    // Camera Setup
+    const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 100);
+    camera.position.set(0, 1.5, 4.5);
 
-        // Materials definitions
-        const skinMat = new THREE.MeshLambertMaterial({ color: #ffe0bd });
-        const shirtMat = new THREE.MeshLambertMaterial({ color: #ff4757 });
-        const pantsMat = new THREE.MeshLambertMaterial({ color: #2f3542 });
+    // Renderer Setup
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setPixelRatio(window.devicePixelRatio);
+    container.appendChild(renderer.domElement);
 
-        // Head (Sphere)
-        const headGeo = new THREE.SphereGeometry(0.25, 32, 32);
-        const head = new THREE.Mesh(headGeo, skinMat);
-        head.position.y = 2.1;
-        characterGroup.add(head);
+    // Dynamic Lighting
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+    scene.add(ambientLight);
+    const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+    directionalLight.position.set(5, 10, 7);
+    scene.add(directionalLight);
 
-        // Torso / Shirt (Box)
-        const torsoGeo = new THREE.BoxGeometry(0.6, 0.7, 0.3);
-        const torso = new THREE.Mesh(torsoGeo, shirtMat);
-        torso.position.y = 1.4;
-        characterGroup.add(torso);
+    // Character Group Wrapper
+    const characterGroup = new THREE.Group();
+    scene.add(characterGroup);
 
-        // Left Leg (Box)
-        const legGeo = new THREE.BoxGeometry(0.25, 0.8, 0.25);
-        const leftLeg = new THREE.Mesh(legGeo, pantsMat);
-        leftLeg.position.set(-0.16, 0.6, 0);
-        characterGroup.add(leftLeg);
+    // --- MATERIALS DEFINITION ---
+    const skinMaterial = new THREE.MeshLambertMaterial({ color: 0xffdbac });
+    const clothesMaterial = new THREE.MeshLambertMaterial({ color: 0x6c5ce7 });
+    const blackMat = new THREE.MeshLambertMaterial({ color: 0x222222 });
+    const whiteMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
 
-        // Right Leg (Box)
-        const rightLeg = new THREE.Mesh(legGeo, pantsMat);
-        rightLeg.position.set(0.16, 0.6, 0);
-        characterGroup.add(rightLeg);
+    // --- CHARACTER PARTS GENERATION ---
+    // Head & Face
+    const headGeo = new THREE.BoxGeometry(0.6, 0.6, 0.6);
+    const head = new THREE.Mesh(headGeo, skinMaterial);
+    head.position.y = 1.3;
+    characterGroup.add(head);
 
-        scene.add(characterGroup);
+    const eyeGeo = new THREE.BoxGeometry(0.08, 0.08, 0.05);
+    const leftEye = new THREE.Mesh(eyeGeo, blackMat);
+    leftEye.position.set(-0.15, 1.35, 0.29);
+    const rightEye = leftEye.clone();
+    rightEye.position.x = 0.15;
+    characterGroup.add(leftEye, rightEye);
 
-        // --- 3. ANIMATION & INTERACTION LOOP ---
-        let isDragging = false;
-        let previousMousePosition = { x: 0 };
+    // Body/Torso
+    const torsoGeo = new THREE.BoxGeometry(0.8, 1.0, 0.4);
+    const torso = new THREE.Mesh(torsoGeo, clothesMaterial);
+    torso.position.y = 0.5;
+    characterGroup.add(torso);
 
-        window.addEventListener('mousedown', () => isDragging = true);
-        window.addEventListener('mouseup', () => isDragging = false);
-        window.addEventListener('mousemove', (e) => {
-            if (isDragging) {
-                const deltaX = e.clientX - previousMousePosition.x;
-                characterGroup.rotation.y += deltaX * 0.01;
-            }
-            previousMousePosition = { x: e.clientX };
-        });
+    // Limbs (Arms & Legs)
+    const armGeo = new THREE.BoxGeometry(0.22, 0.8, 0.22);
+    const leftArm = new THREE.Mesh(armGeo, clothesMaterial);
+    leftArm.position.set(-0.55, 0.5, 0);
+    const rightArm = leftArm.clone();
+    rightArm.position.x = 0.55;
+    characterGroup.add(leftArm, rightArm);
 
-        function animate() {
-            requestAnimationFrame(animate);
-            // Slowly rotate slightly on its own if not dragged
-            if (!isDragging) {
-                characterGroup.rotation.y += 0.003;
-            }
-            renderer.render(scene, camera);
+    const legGeo = new THREE.BoxGeometry(0.25, 0.9, 0.25);
+    const leftLeg = new THREE.Mesh(legGeo, clothesMaterial);
+    leftLeg.position.set(-0.22, -0.45, 0);
+    const rightLeg = leftLeg.clone();
+    rightLeg.position.x = 0.22;
+    characterGroup.add(leftLeg, rightLeg);
+
+    // --- ACCESSORY SLOTS ---
+    let currentAccessoryMesh = null;
+
+    function clearAccessory() {
+        if(currentAccessoryMesh) {
+            characterGroup.remove(currentAccessoryMesh);
+            currentAccessoryMesh = null;
         }
-        animate();
+    }
 
-        //
+    // --- CUSTOMIZATION LOGIC ---
+    
+    // Live Color Pickers listeners
+    document.getElementById('skinPicker').addEventListener('input', (e) => {
+        skinMaterial.color.set(e.target.value);
+    });
+
+    document.getElementById('clothesPicker').addEventListener('input', (e) => {
+        clothesMaterial.color.set(e.target.value);
+    });
+
+    // Wardrobe Modification Engine
+    function setTop(style) {
+        // Morph the box size/dimensions slightly to represent clothing shapes
+        if (style === 'tank') {
+            torso.scale.set(0.95, 1, 0.95);
+            leftArm.material = skinMaterial;
+            rightArm.material = skinMaterial;
+        } else if (style === 'dress' || style === 'kimono') {
+            torso.scale.set(1.05, 1.2, 1.1);
+            leftArm.material = clothesMaterial;
+            rightArm.material = clothesMaterial;
+        } else {
+            torso.scale.set(1, 1, 1);
+            leftArm.material = clothesMaterial;
+            rightArm.material = clothesMaterial;
+        }
+    }
+
+    function setBottom(style) {
+        if (style === 'shorts') {
+            leftLeg.scale.set(1, 0.5, 1);
+            rightLeg.scale.set(1, 0.5, 1);
+        } else if (style === 'skirt') {
+            leftLeg.scale.set(1.3, 0.8, 1.3);
+            rightLeg.scale.set(1.3, 0.8, 1.3);
+        } else {
+            leftLeg.scale.set(1, 1, 1);
+            rightLeg.scale.set(1, 1, 1);
+        }
+    }
+
+    function setAccessory(item) {
+        clearAccessory();
+        
+        if (item === 'cap') {
+            const capGeo = new THREE.BoxGeometry(0.65, 0.15, 0.85);
+            currentAccessoryMesh = new THREE.Mesh(capGeo, blackMat);
+            currentAccessoryMesh.position.set(0, 1.62, 0.1);
+        } else if (item === 'crown') {
+            const crownGeo = new THREE.CylinderGeometry(0.35, 0.25, 0.2, 8);
+            currentAccessoryMesh = new THREE.Mesh(crownGeo, new THREE.MeshLambertMaterial({color: 0xffd700}));
+            currentAccessoryMesh.position.set(0, 1.65, 0);
+        } else if (item === 'wizard') {
+            const coneGeo = new THREE.ConeGeometry(0.4, 0.7, 16);
+            currentAccessoryMesh = new THREE.Mesh(coneGeo, blackMat);
+            currentAccessoryMesh.position.set(0, 1.9, 0);
+        } else if (item === 'glasses') {
+            const frameGeo = new THREE.BoxGeometry(0.7, 0.12, 0.05);
+            currentAccessoryMesh = new THREE.Mesh(frameGeo, blackMat);
+            currentAccessoryMesh.position.set(0, 1.35, 0.31);
+        } else if (item === 'headphones') {
+            const bandGeo = new THREE.BoxGeometry(0.65, 0.08, 0.2);
+            currentAccessoryMesh = new THREE.Mesh(bandGeo, whiteMat);
+            currentAccessoryMesh.position.set(0, 1.62, 0);
+        }
+
+        if(currentAccessoryMesh) {
+            characterGroup.add(currentAccessoryMesh);
+        }
+    }
+
+    // --- INTERACTIONS (MOUSE DRAG ROTATION) ---
+    let isDragging = false;
+    let previousMousePosition = { x: 0 };
+
+    container.addEventListener('mousedown', (e) => { isDragging = true; });
+    container.addEventListener('mousemove', (e) => {
+        const deltaMove = e.offsetX - previousMousePosition.x;
+        if (isDragging) {
+            characterGroup.rotation.y += deltaMove * 0.01;
+        }
+        previousMousePosition = { x: e.offsetX };
+    });
+    window.addEventListener('mouseup', () => { isDragging = false; });
+
+    // --- GAME RENDERING LOOP ---
+    function animate() {
+        requestAnimationFrame(animate);
+        renderer.render(scene, camera);
+    }
+    animate();
+
+    // Responsive Scaling adjustments
+    window.addEventListener('resize', () => {
+        camera.aspect = container.clientWidth / container.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(container.clientWidth, container.clientHeight);
+    });
+</script>
+
+</body>
+</html>
