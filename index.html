@@ -3,291 +3,92 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Superstar Dress-Up Studio</title>
+    <title>Clicker Game</title>
     <style>
-        :root {
-            --pink-theme: #ff477e;
-            --pink-light: #ff85a2;
-            --pink-bg: #fca3b7;
-            --dark-pink: #ff0a54;
-            --panel-bg: rgba(255, 255, 255, 0.95);
-        }
-
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #ffe5ec, #ffb3c6);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background-color: #f0f2f5;
             margin: 0;
-            padding: 10px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            user-select: none;
         }
 
-        .game-interface {
-            display: flex;
-            width: 100%;
-            max-width: 900px;
-            height: 650px;
-            background: radial-gradient(circle, #fff0f5 0%, #ffcbd2 100%);
-            border: 6px solid white;
-            border-radius: 30px;
-            box-shadow: 0 15px 35px rgba(255, 71, 126, 0.3);
-            overflow: hidden;
-            position: relative;
-        }
-
-        /* LEFT SIDEBAR */
-        .category-sidebar {
-            width: 85px;
-            background: linear-gradient(to bottom, var(--pink-theme), var(--dark-pink));
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 15px 0;
-            gap: 12px;
-            border-right: 3px solid white;
-            z-index: 10;
-        }
-
-        .category-btn {
-            width: 60px;
-            height: 60px;
+        .game-container {
+            text-align: center;
             background: white;
-            border: 3px solid #ff85a2;
+            padding: 30px;
             border-radius: 15px;
-            font-size: 24px;
-            cursor: pointer;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            transition: all 0.2s ease;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
         }
 
-        .category-btn:hover, .category-btn.active {
-            transform: scale(1.1);
-            background: #ffe5ec;
-            border-color: white;
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
         }
 
-        /* CENTER CHARACTER VIEWPORT */
-        .character-stage {
-            flex: 1;
-            position: relative;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .avatar-container {
-            width: 300px;
-            height: 500px;
-            position: relative;
-            background: rgba(255, 255, 255, 0.4);
-            border-radius: 20px;
-            box-shadow: inset 0 0 20px rgba(0,0,0,0.05);
-        }
-
-        /* Perfect vector layer positioning system */
-        .layer {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-        }
-
-        .layer svg {
-            width: 100%;
-            height: 100%;
-        }
-
-        /* RIGHT SIDEBAR */
-        .items-panel {
-            width: 140px;
-            background: rgba(255, 255, 255, 0.85);
-            border-left: 3px solid white;
-            display: flex;
-            flex-direction: column;
-            padding: 15px 10px;
-            overflow-y: auto;
-            z-index: 10;
-        }
-
-        .items-grid {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            align-items: center;
-        }
-
-        .item-card {
-            width: 90px;
-            height: 90px;
-            background: linear-gradient(135deg, #fff, #ffe5ec);
-            border: 3px solid var(--pink-light);
-            border-radius: 18px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-size: 40px;
-            cursor: pointer;
-            box-shadow: 0 4px 8px rgba(255, 71, 126, 0.15);
-            transition: transform 0.2s;
-        }
-
-        .item-card:hover {
-            transform: scale(1.05);
-            border-color: var(--pink-theme);
-        }
-
-        /* Dynamic Color Bar */
-        .color-dock {
-            position: absolute;
-            bottom: 20px;
-            left: 110px;
-            background: var(--panel-bg);
-            padding: 10px 15px;
-            border-radius: 20px;
-            border: 2px solid white;
-            display: flex;
-            gap: 15px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-            z-index: 20;
-        }
-
-        .color-control {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            font-size: 11px;
+        .score-display {
+            font-size: 2rem;
             font-weight: bold;
-            color: var(--dark-pink);
+            color: #007bff;
+            margin-bottom: 20px;
         }
 
-        .color-control input {
+        .click-btn {
+            padding: 15px 40px;
+            font-size: 1.5rem;
+            background-color: #28a745;
+            color: white;
             border: none;
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
+            border-radius: 50px;
             cursor: pointer;
+            transition: transform 0.1s, background-color 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .click-btn:hover {
+            background-color: #218838;
+        }
+
+        .click-btn:active {
+            transform: scale(0.95);
         }
     </style>
 </head>
 <body>
 
-<div class="game-interface">
-    
-    <div class="category-sidebar">
-        <button class="category-btn active" onclick="switchCategory('hair', this)">💇‍♀️</button>
-        <button class="category-btn" onclick="switchCategory('clothes', this)">👗</button>
-        <button class="category-btn" onclick="switchCategory('hats', this)">👑</button>
-    </div>
-
-    <div class="character-stage">
-        <div class="avatar-container">
-            <div id="layer-body" class="layer">
-                <svg viewBox="0 0 200 400">
-                    <circle id="svg-head" cx="100" cy="110" r="35" fill="#ffdbac" />
-                    <circle cx="90" cy="105" r="3" fill="#222" />
-                    <circle cx="110" cy="105" r="3" fill="#222" />
-                    <path d="M 93 120 Q 100 128 107 120" stroke="#222" stroke-width="2" fill="none" stroke-linecap="round"/>
-                    <rect id="svg-neck" x="95" y="140" width="10" height="15" fill="#ffdbac" />
-                    <path id="svg-torso" d="M 70 155 L 130 155 L 120 260 L 80 260 Z" fill="#ffdbac" />
-                    <rect id="svg-lleg" x="83" y="260" width="12" height="110" fill="#ffdbac" rx="5" />
-                    <rect id="svg-rleg" x="105" y="260" width="12" height="110" fill="#ffdbac" rx="5" />
-                </svg>
-            </div>
-            
-            <div id="layer-clothes" class="layer"></div>
-            <div id="layer-hair" class="layer"></div>
-            <div id="layer-hats" class="layer"></div>
-        </div>
-
-        <div class="color-dock">
-            <div class="color-control">
-                <label>Skin</label>
-                <input type="color" id="skinColor" value="#ffdbac" oninput="changeSkin(this.value)">
-            </div>
-            <div class="color-control">
-                <label>Outfit</label>
-                <input type="color" id="outfitColor" value="#ff477e" oninput="changeOutfitColor(this.value)">
-            </div>
-        </div>
-    </div>
-
-    <div class="items-panel">
-        <div class="items-grid" id="items-display"></div>
-    </div>
-
-</div>
-
-<script>
-    // Vector Graphics Artwork Engine definitions (Replaces messy text emojis!)
-    const itemsData = {
-        hair: [
-            { icon: '🎀', svg: '<svg viewBox="0 0 200 400"><path d="M 60 110 Q 100 50 140 110 Q 100 85 60 110 Z" fill="#4a3728"/><path d="M 60 110 Q 50 160 65 190 M 140 110 Q 150 160 135 190" stroke="#4a3728" stroke-width="12" stroke-linecap="round"/></svg>' },
-            { icon: '👱‍♀️', svg: '<svg viewBox="0 0 200 400"><circle cx="100" cy="100" r="38" fill="#f39c12"/><path d="M 125 100 C 150 100 160 140 145 160" stroke="#f39c12" stroke-width="10" fill="none" stroke-linecap="round"/></svg>' },
-            { icon: '👩‍🎤', svg: '<svg viewBox="0 0 200 400"><path d="M 62 100 L 70 70 L 100 60 L 130 70 L 138 100 L 145 140 L 130 110 L 100 120 L 70 110 L 55 140 Z" fill="#ff007f"/></svg>' }
-        ],
-        clothes: [
-            { icon: '👗', svg: '<svg viewBox="0 0 200 400"><path class="outfit-piece" d="M 70 155 L 130 155 L 140 310 L 60 310 Z" fill="#ff477e"/><path d="M 85 155 Q 100 175 115 155" fill="#ffdbac" /></svg>' },
-            { icon: '👚', svg: '<svg viewBox="0 0 200 400"><path class="outfit-piece" d="M 70 155 L 130 155 L 125 210 L 75 210 Z M 70 155 L 50 180 L 63 190 L 73 170 Z M 130 155 L 150 180 L 137 190 L 127 170 Z" fill="#ff477e"/></svg>' },
-            { icon: '🧪', svg: '<svg viewBox="0 0 200 400"><path class="outfit-piece" d="M 68 155 L 132 155 L 123 250 L 77 250 Z" fill="#2ecc71"/><rect class="outfit-piece" x="77" y="250" width="46" height="50" fill="#34495e"/></svg>' }
-        ],
-        hats: [
-            { icon: '👑', svg: '<svg viewBox="0 0 200 400"><path d="M 75 75 L 85 60 L 100 75 L 115 60 L 125 75 L 120 85 L 80 85 Z" fill="#ffd700" stroke="#f1c40f" stroke-width="2"/></svg>' },
-            { icon: '🎩', svg: '<svg viewBox="0 0 200 400"><rect x="75" y="45" width="50" height="35" fill="#333" rx="2"/><ellipse cx="100" cy="80" rx="35" ry="6" fill="#222"/></svg>' },
-            { icon: '❌', svg: '' }
-        ]
-    };
-
-    let currentCategory = 'hair';
-    let savedOutfitColor = "#ff477e";
-
-    function renderItems() {
-        const grid = document.getElementById('items-display');
-        grid.innerHTML = '';
+    <div class="game-container">
+        <h1>Cookie Clicker Style Game</h1>
+        <div class="score-display">Score: <span id="score">0</span></div>
         
-        itemsData[currentCategory].forEach(item => {
-            const card = document.createElement('div');
-            card.className = 'item-card';
-            card.textContent = item.icon;
-            card.onclick = () => {
-                document.getElementById(`layer-${currentCategory}`).innerHTML = item.svg;
-                // Reapply the chosen custom color hex dynamically to new vector pieces
-                changeOutfitColor(savedOutfitColor);
-            };
-            grid.appendChild(card);
+        <button class="click-btn" id="clickBtn">CLICK ME!</button>
+        
+        <audio id="clickSound" src="click-sound.mp3" preload="auto"></audio>
+    </div>
+
+    <script>
+        // Getting elements from the HTML
+        const clickBtn = document.getElementById('clickBtn');
+        const scoreDisplay = document.getElementById('score');
+        const clickSound = document.getElementById('clickSound');
+
+        let score = 0;
+
+        // What happens when the button is clicked
+        clickBtn.addEventListener('click', () => {
+            // Increase the score
+            score++;
+            scoreDisplay.textContent = score;
+
+            // Reset sound to start (so it plays quickly even if clicked fast)
+            clickSound.currentTime = 0;
+            
+            // Play the sound
+            clickSound.play();
         });
-    }
-
-    function switchCategory(category, element) {
-        currentCategory = category;
-        document.querySelectorAll('.category-btn').forEach(btn => btn.classList.remove('active'));
-        element.classList.add('active');
-        renderItems();
-    }
-
-    function changeSkin(color) {
-        document.getElementById('svg-head').setAttribute('fill', color);
-        document.getElementById('svg-neck').setAttribute('fill', color);
-        document.getElementById('svg-torso').setAttribute('fill', color);
-        document.getElementById('svg-lleg').setAttribute('fill', color);
-        document.getElementById('svg-rleg').setAttribute('fill', color);
-    }
-
-    function changeOutfitColor(color) {
-        savedOutfitColor = color;
-        const pieces = document.querySelectorAll('.outfit-piece');
-        pieces.forEach(p => p.setAttribute('fill', color));
-    }
-
-    // Run layout initializer load
-    renderItems();
-</script>
+    </script>
 
 </body>
 </html>
