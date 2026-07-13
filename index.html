@@ -10,7 +10,7 @@
             --pink-light: #ff85a2;
             --pink-bg: #fca3b7;
             --dark-pink: #ff0a54;
-            --panel-bg: rgba(255, 255, 255, 0.9);
+            --panel-bg: rgba(255, 255, 255, 0.95);
         }
 
         body {
@@ -25,7 +25,6 @@
             user-select: none;
         }
 
-        /* Main Game Layout Container */
         .game-interface {
             display: flex;
             width: 100%;
@@ -39,7 +38,7 @@
             position: relative;
         }
 
-        /* LEFT SIDEBAR: Category Selector (Tiaras, Hair, Tops, etc.) */
+        /* LEFT SIDEBAR */
         .category-sidebar {
             width: 85px;
             background: linear-gradient(to bottom, var(--pink-theme), var(--dark-pink));
@@ -73,48 +72,42 @@
             border-color: white;
         }
 
-        /* CENTER: Layered Character Preview Stage */
+        /* CENTER CHARACTER VIEWPORT */
         .character-stage {
             flex: 1;
             position: relative;
             display: flex;
             justify-content: center;
             align-items: center;
-            background: url('https://www.transparenttextures.com/patterns/soft-wallpaper.png');
         }
 
-        /* The magic overlapping layer stack */
         .avatar-container {
-            width: 250px;
+            width: 300px;
             height: 500px;
             position: relative;
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 20px;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.05);
         }
 
+        /* Perfect vector layer positioning system */
         .layer {
             position: absolute;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            pointer-events: none; /* Let clicks pass through if necessary */
         }
 
-        /* Layer order arrangement (Z-index stacking) */
-        #layer-bg       { z-index: 1; }
-        #layer-body     { z-index: 2; font-size: 220px; } /* Base Character Model */
-        #layer-bottoms  { z-index: 3; font-size: 160px; margin-top: 130px; }
-        #layer-tops     { z-index: 4; font-size: 150px; margin-top: 20px; }
-        #layer-hair     { z-index: 5; font-size: 180px; margin-bottom: 160px; }
-        #layer-tiara    { z-index: 6; font-size: 80px; margin-bottom: 290px; }
-        #layer-pet      { z-index: 7; font-size: 60px; margin-top: 360px; margin-left: 160px; }
+        .layer svg {
+            width: 100%;
+            height: 100%;
+        }
 
-        /* RIGHT SIDEBAR: Items Selection Grid */
+        /* RIGHT SIDEBAR */
         .items-panel {
             width: 140px;
-            background: rgba(255, 255, 255, 0.7);
+            background: rgba(255, 255, 255, 0.85);
             border-left: 3px solid white;
             display: flex;
             flex-direction: column;
@@ -139,7 +132,7 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            font-size: 45px;
+            font-size: 40px;
             cursor: pointer;
             box-shadow: 0 4px 8px rgba(255, 71, 126, 0.15);
             transition: transform 0.2s;
@@ -150,7 +143,7 @@
             border-color: var(--pink-theme);
         }
 
-        /* Floating Controls for Colors */
+        /* Dynamic Color Bar */
         .color-dock {
             position: absolute;
             bottom: 20px;
@@ -162,6 +155,7 @@
             display: flex;
             gap: 15px;
             box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            z-index: 20;
         }
 
         .color-control {
@@ -188,21 +182,28 @@
     
     <div class="category-sidebar">
         <button class="category-btn active" onclick="switchCategory('hair', this)">💇‍♀️</button>
-        <button class="category-btn" onclick="switchCategory('tops', this)">👗</button>
-        <button class="category-btn" onclick="switchCategory('bottoms', this)">👖</button>
-        <button class="category-btn" onclick="switchCategory('tiara', this)">👑</button>
-        <button class="category-btn" onclick="switchCategory('pet', this)">🐶</button>
+        <button class="category-btn" onclick="switchCategory('clothes', this)">👗</button>
+        <button class="category-btn" onclick="switchCategory('hats', this)">👑</button>
     </div>
 
     <div class="character-stage">
         <div class="avatar-container">
-            <div id="layer-bg" class="layer"></div>
-            <div id="layer-body" class="layer" style="color: #ffdbac;">👩</div>
+            <div id="layer-body" class="layer">
+                <svg viewBox="0 0 200 400">
+                    <circle id="svg-head" cx="100" cy="110" r="35" fill="#ffdbac" />
+                    <circle cx="90" cy="105" r="3" fill="#222" />
+                    <circle cx="110" cy="105" r="3" fill="#222" />
+                    <path d="M 93 120 Q 100 128 107 120" stroke="#222" stroke-width="2" fill="none" stroke-linecap="round"/>
+                    <rect id="svg-neck" x="95" y="140" width="10" height="15" fill="#ffdbac" />
+                    <path id="svg-torso" d="M 70 155 L 130 155 L 120 260 L 80 260 Z" fill="#ffdbac" />
+                    <rect id="svg-lleg" x="83" y="260" width="12" height="110" fill="#ffdbac" rx="5" />
+                    <rect id="svg-rleg" x="105" y="260" width="12" height="110" fill="#ffdbac" rx="5" />
+                </svg>
+            </div>
+            
+            <div id="layer-clothes" class="layer"></div>
             <div id="layer-hair" class="layer"></div>
-            <div id="layer-tops" class="layer"></div>
-            <div id="layer-bottoms" class="layer"></div>
-            <div id="layer-tiara" class="layer"></div>
-            <div id="layer-pet" class="layer"></div>
+            <div id="layer-hats" class="layer"></div>
         </div>
 
         <div class="color-dock">
@@ -212,72 +213,79 @@
             </div>
             <div class="color-control">
                 <label>Outfit</label>
-                <input type="color" id="outfitColor" value="#ffffff" oninput="changeOutfitTint(this.value)">
+                <input type="color" id="outfitColor" value="#ff477e" oninput="changeOutfitColor(this.value)">
             </div>
         </div>
     </div>
 
     <div class="items-panel">
-        <div class="items-grid" id="items-display">
-            </div>
+        <div class="items-grid" id="items-display"></div>
     </div>
 
 </div>
 
 <script>
-    // Asset data database mimicking item arrays
-    const assets = {
-        hair: ['🏼‍♀️', '👩‍🦰', '👱‍♀️', '👩‍🦱', '👩‍🦳', '👩‍🎤'],
-        tops: ['👚', '👕', '👔', '🎽', '🧥'],
-        bottoms: ['👖', '🩳', '👗', '🥻'],
-        tiara: ['👑', '🎀', '🎓', '👒', '🎩'],
-        pet: ['🐶', '🐱', '🐰', '🦊', '🦁']
+    // Vector Graphics Artwork Engine definitions (Replaces messy text emojis!)
+    const itemsData = {
+        hair: [
+            { icon: '🎀', svg: '<svg viewBox="0 0 200 400"><path d="M 60 110 Q 100 50 140 110 Q 100 85 60 110 Z" fill="#4a3728"/><path d="M 60 110 Q 50 160 65 190 M 140 110 Q 150 160 135 190" stroke="#4a3728" stroke-width="12" stroke-linecap="round"/></svg>' },
+            { icon: '👱‍♀️', svg: '<svg viewBox="0 0 200 400"><circle cx="100" cy="100" r="38" fill="#f39c12"/><path d="M 125 100 C 150 100 160 140 145 160" stroke="#f39c12" stroke-width="10" fill="none" stroke-linecap="round"/></svg>' },
+            { icon: '👩‍🎤', svg: '<svg viewBox="0 0 200 400"><path d="M 62 100 L 70 70 L 100 60 L 130 70 L 138 100 L 145 140 L 130 110 L 100 120 L 70 110 L 55 140 Z" fill="#ff007f"/></svg>' }
+        ],
+        clothes: [
+            { icon: '👗', svg: '<svg viewBox="0 0 200 400"><path class="outfit-piece" d="M 70 155 L 130 155 L 140 310 L 60 310 Z" fill="#ff477e"/><path d="M 85 155 Q 100 175 115 155" fill="#ffdbac" /></svg>' },
+            { icon: '👚', svg: '<svg viewBox="0 0 200 400"><path class="outfit-piece" d="M 70 155 L 130 155 L 125 210 L 75 210 Z M 70 155 L 50 180 L 63 190 L 73 170 Z M 130 155 L 150 180 L 137 190 L 127 170 Z" fill="#ff477e"/></svg>' },
+            { icon: '🧪', svg: '<svg viewBox="0 0 200 400"><path class="outfit-piece" d="M 68 155 L 132 155 L 123 250 L 77 250 Z" fill="#2ecc71"/><rect class="outfit-piece" x="77" y="250" width="46" height="50" fill="#34495e"/></svg>' }
+        ],
+        hats: [
+            { icon: '👑', svg: '<svg viewBox="0 0 200 400"><path d="M 75 75 L 85 60 L 100 75 L 115 60 L 125 75 L 120 85 L 80 85 Z" fill="#ffd700" stroke="#f1c40f" stroke-width="2"/></svg>' },
+            { icon: '🎩', svg: '<svg viewBox="0 0 200 400"><rect x="75" y="45" width="50" height="35" fill="#333" rx="2"/><ellipse cx="100" cy="80" rx="35" ry="6" fill="#222"/></svg>' },
+            { icon: '❌', svg: '' }
+        ]
     };
 
-    let activeCategory = 'hair';
+    let currentCategory = 'hair';
+    let savedOutfitColor = "#ff477e";
 
-    // Renders clothing cards on the right dynamically
     function renderItems() {
         const grid = document.getElementById('items-display');
-        grid.innerHTML = ''; // Clear older options
+        grid.innerHTML = '';
         
-        assets[activeCategory].forEach(item => {
+        itemsData[currentCategory].forEach(item => {
             const card = document.createElement('div');
             card.className = 'item-card';
-            card.textContent = item;
-            card.onclick = () => equipItem(item);
+            card.textContent = item.icon;
+            card.onclick = () => {
+                document.getElementById(`layer-${currentCategory}`).innerHTML = item.svg;
+                // Reapply the chosen custom color hex dynamically to new vector pieces
+                changeOutfitColor(savedOutfitColor);
+            };
             grid.appendChild(card);
         });
     }
 
-    function switchCategory(category, buttonElement) {
-        activeCategory = category;
-        
-        // Handle visual states of left menu buttons
-        document.querySelectorAll('.category-sidebar .category-btn').forEach(btn => {
-            btn.classList.remove('active');
-        });
-        buttonElement.classList.add('active');
-        
+    function switchCategory(category, element) {
+        currentCategory = category;
+        document.querySelectorAll('.category-btn').forEach(btn => btn.classList.remove('active'));
+        element.classList.add('active');
         renderItems();
     }
 
-    function equipItem(item) {
-        const layer = document.getElementById(`layer-${activeCategory}`);
-        layer.textContent = item;
-    }
-
     function changeSkin(color) {
-        // Modulates base mannequin element tone filter 
-        document.getElementById('layer-body').style.color = color;
+        document.getElementById('svg-head').setAttribute('fill', color);
+        document.getElementById('svg-neck').setAttribute('fill', color);
+        document.getElementById('svg-torso').setAttribute('fill', color);
+        document.getElementById('svg-lleg').setAttribute('fill', color);
+        document.getElementById('svg-rleg').setAttribute('fill', color);
     }
 
-    function changeOutfitTint(color) {
-        document.getElementById('layer-tops').style.backgroundColor = color + "44"; 
-        document.getElementById('layer-bottoms').style.backgroundColor = color + "44"; 
+    function changeOutfitColor(color) {
+        savedOutfitColor = color;
+        const pieces = document.querySelectorAll('.outfit-piece');
+        pieces.forEach(p => p.setAttribute('fill', color));
     }
 
-    // Initialize default window configuration view
+    // Run layout initializer load
     renderItems();
 </script>
 
