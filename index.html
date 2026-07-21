@@ -2,157 +2,179 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Guess the Number</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Color Switch Catcher</title>
     <style>
-        body {
-            font-family: 'Segoe UI', Arial, sans-serif;
-            background-color: #eef2f3;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            margin: 0;
+        * {
+            box-sizing: border-box;
+            touch-action: manipulation;
         }
 
-        .game-card {
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
-            text-align: center;
-            max-width: 400px;
-            width: 100%;
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #1e1e2f;
+            color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden;
         }
 
         h1 {
-            color: #2c3e50;
-            margin-bottom: 10px;
+            margin: 0 0 5px 0;
+            font-size: 1.5rem;
         }
 
         p {
-            color: #7f8c8d;
+            margin: 0 0 15px 0;
+            color: #aaa;
+            font-size: 0.9rem;
         }
 
-        input[type="number"] {
-            width: 80px;
-            padding: 10px;
+        #gameCanvas {
+            background-color: #2a2a40;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+            cursor: pointer;
+        }
+
+        .info {
+            margin-top: 15px;
             font-size: 1.2rem;
-            text-align: center;
-            border: 2px solid #bdc3c7;
-            border-radius: 6px;
-            margin-bottom: 15px;
+            font-weight: bold;
         }
 
-        button {
+        .restart-btn {
+            margin-top: 10px;
             padding: 10px 20px;
             font-size: 1rem;
+            background-color: #4e54c8;
             color: white;
             border: none;
             border-radius: 6px;
             cursor: pointer;
-            font-weight: bold;
-            margin: 5px;
-        }
-
-        #guessBtn {
-            background-color: #3498db;
-        }
-
-        #guessBtn:hover {
-            background-color: #2980b9;
-        }
-
-        /* Styling for the new restart button */
-        #restartBtn {
-            background-color: #e74c3c;
-            display: none; /* Hidden by default until the player wins */
-        }
-
-        #restartBtn:hover {
-            background-color: #c0392b;
-        }
-
-        .message {
-            margin-top: 20px;
-            font-size: 1.1rem;
+            display: none;
             font-weight: bold;
         }
     </style>
 </head>
 <body>
 
-<div class="game-card">
-    <h1>Guess My Number</h1>
-    <p>I am thinking of a number between 1 and 100. Can you guess it?</p>
-    
-    <input type="number" id="guessInput" min="1" max="100">
-    <br>
-    <button id="guessBtn">Submit Guess</button>
-    <button id="restartBtn">Play Again</button>
-    
-    <div class="message" id="message"></div>
-</div>
+    <h1>Color Catcher</h1>
+    <p>Tap/Click the screen to switch paddle colors!</p>
 
-<script>
-    // Game variables
-    let randomNumber = Math.floor(Math.random() * 100) + 1;
-    let attempts = 0;
+    <canvas id="gameCanvas" width="300" height="400"></canvas>
 
-    // DOM Elements
-    const guessInput = document.getElementById('guessInput');
-    const guessBtn = document.getElementById('guessBtn');
-    const restartBtn = document.getElementById('restartBtn');
-    const message = document.getElementById('message');
+    <div class="info">Score: <span id="score">0</span></div>
+    <button class="restart-btn" id="restartBtn">Play Again</button>
 
-    // Submit Guess logic
-    guessBtn.addEventListener('click', () => {
-        const userGuess = parseInt(guessInput.value);
-        attempts++;
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreDisplay = document.getElementById('score');
+        const restartBtn = document.getElementById('restartBtn');
 
-        if (isNaN(userGuess) || userGuess < 1 || userGuess > 100) {
-            message.style.color = 'red';
-            message.textContent = 'Please enter a valid number between 1 and 100.';
-            return;
+        const colors = ['#ff4757', '#2ed573']; // Red and Green
+        let currentColorIndex = 0;
+
+        let score = 0;
+        let gameOver = false;
+        let speed = 2.5;
+
+        // Target falling item
+        let target = {
+            x: canvas.width / 2 - 15,
+            y: 0,
+            size: 30,
+            colorIndex: 0
+        };
+
+        // Paddle details
+        const paddle = {
+            x: canvas.width / 2 - 40,
+            y: canvas.height - 25,
+            width: 80,
+            height: 15
+        };
+
+        // Switch paddle color on tap/click
+        function switchColor() {
+            if (gameOver) return;
+            currentColorIndex = (currentColorIndex + 1) % colors.length;
         }
 
-        if (userGuess === randomNumber) {
-            message.style.color = 'green';
-            message.textContent = `🎉 Correct! You guessed it in ${attempts} tries!`;
-            
-            // Disable game controls and reveal the restart button
-            guessBtn.disabled = true;
-            guessInput.disabled = true;
-            restartBtn.style.display = 'inline-block'; 
-        } else if (userGuess < randomNumber) {
-            message.style.color = '#e67e22';
-            message.textContent = 'Too low! Try a higher number.';
-        } else {
-            message.style.color = '#e67e22';
-            message.textContent = 'Too high! Try a lower number.';
+        canvas.addEventListener('click', switchColor);
+        canvas.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            switchColor();
+        });
+
+        function resetTarget() {
+            target.y = -30;
+            target.colorIndex = Math.floor(Math.random() * colors.length);
+            // Slightly speed up as score grows
+            speed = 2.5 + Math.min(score * 0.2, 6);
         }
 
-        guessInput.value = '';
-        guessInput.focus();
-    });
+        function update() {
+            if (gameOver) return;
 
-    // New Restart Button logic
-    restartBtn.addEventListener('click', () => {
-        // Generate a fresh number and reset stats
-        randomNumber = Math.floor(Math.random() * 100) + 1;
-        attempts = 0;
+            target.y += speed;
 
-        // Reset the UI
-        message.textContent = '';
-        guessInput.value = '';
-        guessInput.disabled = false;
-        guessBtn.disabled = false;
-        
-        // Hide the restart button again
-        restartBtn.style.display = 'none';
-        guessInput.focus();
-    });
-</script>
+            // Check collision with paddle
+            if (target.y + target.size >= paddle.y) {
+                if (target.colorIndex === currentColorIndex) {
+                    score++;
+                    scoreDisplay.textContent = score;
+                    resetTarget();
+                } else {
+                    gameOver = true;
+                    restartBtn.style.display = 'block';
+                }
+            }
+
+            draw();
+            requestAnimationFrame(update);
+        }
+
+        function draw() {
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            if (gameOver) {
+                ctx.fillStyle = '#ff4757';
+                ctx.font = '24px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Game Over!', canvas.width / 2, canvas.height / 2);
+                return;
+            }
+
+            // Draw falling target
+            ctx.fillStyle = colors[target.colorIndex];
+            ctx.fillRect(target.x, target.y, target.size, target.size);
+
+            // Draw paddle
+            ctx.fillStyle = colors[currentColorIndex];
+            ctx.fillRect(paddle.x, paddle.y, paddle.width, paddle.height);
+        }
+
+        restartBtn.addEventListener('click', () => {
+            score = 0;
+            scoreDisplay.textContent = score;
+            gameOver = false;
+            restartBtn.style.display = 'none';
+            resetTarget();
+            update();
+        });
+
+        // Start game
+        resetTarget();
+        update();
+    </script>
 
 </body>
 </html>
