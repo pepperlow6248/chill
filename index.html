@@ -2,178 +2,100 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>Color Switch Catcher</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stephen Hawking Simulator</title>
     <style>
         * {
             box-sizing: border-box;
-            touch-action: manipulation;
         }
 
         body {
             margin: 0;
             padding: 0;
-            background-color: #1e1e2f;
-            color: #fff;
+            height: 100vh;
+            background-color: #121212;
+            color: #ffffff;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             display: flex;
-            flex-direction: column;
-            align-items: center;
             justify-content: center;
-            min-height: 100vh;
+            align-items: center;
             overflow: hidden;
         }
 
+        /* Container that tilts to 45 degrees */
+        .container {
+            text-align: center;
+            padding: 40px;
+            background: #1e1e1e;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            transition: transform 0.8s ease-in-out;
+            max-width: 90%;
+            width: 400px;
+        }
+
         h1 {
-            margin: 0 0 5px 0;
-            font-size: 1.5rem;
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: #00d2ff;
         }
 
-        p {
-            margin: 0 0 15px 0;
-            color: #aaa;
-            font-size: 0.9rem;
-        }
-
-        #gameCanvas {
-            background-color: #2a2a40;
-            border-radius: 12px;
-            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
-            cursor: pointer;
-        }
-
-        .info {
-            margin-top: 15px;
+        .start-btn {
+            padding: 12px 30px;
             font-size: 1.2rem;
             font-weight: bold;
+            color: white;
+            background-color: #007bff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
         }
 
-        .restart-btn {
-            margin-top: 10px;
-            padding: 10px 20px;
-            font-size: 1rem;
-            background-color: #4e54c8;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
+        .start-btn:hover {
+            background-color: #0056b3;
+        }
+
+        /* Class applied after clicking start */
+        .tilted {
+            transform: rotate(45deg);
+        }
+
+        .greeting {
             display: none;
+            font-size: 2.5rem;
             font-weight: bold;
+            color: #2ecc71;
+            margin-top: 10px;
         }
     </style>
 </head>
 <body>
 
-    <h1>Color Catcher</h1>
-    <p>Tap/Click the screen to switch paddle colors!</p>
+    <div class="container" id="gameContainer">
+        <h1 id="title">Stephen Hawking Simulator</h1>
+        <button class="start-btn" id="startBtn">Start</button>
 
-    <canvas id="gameCanvas" width="300" height="400"></canvas>
-
-    <div class="info">Score: <span id="score">0</span></div>
-    <button class="restart-btn" id="restartBtn">Play Again</button>
+        <div class="greeting" id="greetingText">hi genius</div>
+    </div>
 
     <script>
-        const canvas = document.getElementById('gameCanvas');
-        const ctx = canvas.getContext('2d');
-        const scoreDisplay = document.getElementById('score');
-        const restartBtn = document.getElementById('restartBtn');
+        const startBtn = document.getElementById('startBtn');
+        const title = document.getElementById('title');
+        const greetingText = document.getElementById('greetingText');
+        const container = document.getElementById('gameContainer');
 
-        const colors = ['#ff4757', '#2ed573']; // Red and Green
-        let currentColorIndex = 0;
+        startBtn.addEventListener('click', () => {
+            // Hide the title and start button
+            startBtn.style.display = 'none';
+            title.style.display = 'none';
 
-        let score = 0;
-        let gameOver = false;
-        let speed = 2.5;
+            // Show the "hi genius" message
+            greetingText.style.display = 'block';
 
-        // Target falling item
-        let target = {
-            x: canvas.width / 2 - 15,
-            y: 0,
-            size: 30,
-            colorIndex: 0
-        };
-
-        // Paddle details
-        const paddle = {
-            x: canvas.width / 2 - 40,
-            y: canvas.height - 25,
-            width: 80,
-            height: 15
-        };
-
-        // Switch paddle color on tap/click
-        function switchColor() {
-            if (gameOver) return;
-            currentColorIndex = (currentColorIndex + 1) % colors.length;
-        }
-
-        canvas.addEventListener('click', switchColor);
-        canvas.addEventListener('touchstart', (e) => {
-            e.preventDefault();
-            switchColor();
+            // Rotate the entire box to 45 degrees
+            container.classList.add('tilted');
         });
-
-        function resetTarget() {
-            target.y = -30;
-            target.colorIndex = Math.floor(Math.random() * colors.length);
-            // Slightly speed up as score grows
-            speed = 2.5 + Math.min(score * 0.2, 6);
-        }
-
-        function update() {
-            if (gameOver) return;
-
-            target.y += speed;
-
-            // Check collision with paddle
-            if (target.y + target.size >= paddle.y) {
-                if (target.colorIndex === currentColorIndex) {
-                    score++;
-                    scoreDisplay.textContent = score;
-                    resetTarget();
-                } else {
-                    gameOver = true;
-                    restartBtn.style.display = 'block';
-                }
-            }
-
-            draw();
-            requestAnimationFrame(update);
-        }
-
-        function draw() {
-            // Clear canvas
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-            if (gameOver) {
-                ctx.fillStyle = '#ff4757';
-                ctx.font = '24px sans-serif';
-                ctx.textAlign = 'center';
-                ctx.fillText('Game Over!', canvas.width / 2, canvas.height / 2);
-                return;
-            }
-
-            // Draw falling target
-            ctx.fillStyle = colors[target.colorIndex];
-            ctx.fillRect(target.x, target.y, target.size, target.size);
-
-            // Draw paddle
-            ctx.fillStyle = colors[currentColorIndex];
-            ctx.fillRect(paddle.x, paddle.y, paddle.width, paddle.height);
-        }
-
-        restartBtn.addEventListener('click', () => {
-            score = 0;
-            scoreDisplay.textContent = score;
-            gameOver = false;
-            restartBtn.style.display = 'none';
-            resetTarget();
-            update();
-        });
-
-        // Start game
-        resetTarget();
-        update();
     </script>
 
 </body>
